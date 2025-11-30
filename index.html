@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Stopwatch UI</title>
+  <style>
+    body { 
+      font-family: Arial; 
+      text-align: center; 
+      padding-top: 70px; 
+      background: #f2f6ff;
+    }
+    #time { font-size: 60px; font-weight: bold; margin-bottom: 20px; }
+    button {
+      padding: 12px 25px;
+      margin: 5px;
+      font-size: 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.8; }
+  </style>
+</head>
+
+<body>
+  <div id="time">0.00</div>
+
+  <button onclick="send('start')">Start</button>
+  <button onclick="send('pause')">Pause</button>
+  <button onclick="send('resume')">Resume</button>
+  <button onclick="adjust()">Adjust +60s</button>
+  <button onclick="send('undo')">Undo</button>
+
+<script>
+const API = "https://your-render-url.onrender.com";
+
+async function fetchTime() {
+  let res = await fetch(`${API}/status`);
+  let data = await res.json();
+  document.getElementById("time").innerText = data.elapsed_seconds.toFixed(2);
+}
+
+async function send(action) {
+  await fetch(`${API}/${action}`, { method: "POST" });
+}
+
+async function adjust() {
+  await fetch(`${API}/adjust?seconds=60`, { method: "POST" });
+}
+
+// Update UI every 500ms
+setInterval(fetchTime, 500);
+</script>
+
+</body>
+</html>
